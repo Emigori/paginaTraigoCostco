@@ -1,6 +1,17 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import logo from './assets/logo.png'
+import sorteoNavidad from './assets/sorteo-navidad.jpg'
 import './App.css'
+import './navidad.css' // Tema navideño — para quitarlo, borra esta línea
+
+// Copos de nieve con posiciones fijas (no cambian entre renders)
+const SNOWFLAKES = Array.from({ length: 28 }, (_, i) => ({
+  left: (i * 37) % 100,
+  size: 10 + ((i * 7) % 14),
+  duration: 9 + ((i * 5) % 10),
+  delay: (i * 3) % 18,
+  opacity: 0.35 + ((i * 11) % 50) / 100,
+}))
 
 
 const API = import.meta.env.VITE_API_URL ?? ''
@@ -20,32 +31,6 @@ function cloudinaryUrl(url, size = 'card') {
 }
 
 
-const SLIDES = [
-  {
-    title: '¿Quieres pedir algo?',
-    sub: 'Esta página es solo un catálogo',
-    detail: 'Toma captura de pantalla y mándala al grupo 📷',
-    bg: 'slide-green',
-  },
-  {
-    title: 'Productos Costco',
-    sub: 'Directo a Ciudad Guzmán',
-    detail: 'Solo $40 por artículo',
-    bg: 'slide-red',
-  },
-  {
-    title: '¡Más de 1,000 clientes!',
-    sub: 'Más de 1,000 clientes satisfechos',
-    detail: 'Nuevos productos cada semana',
-    bg: 'slide-blue',
-  },
-  {
-    title: 'Calidad Costco',
-    sub: 'Ropa, despensa, farmacia y más',
-    detail: 'Pídelo y te lo traemos',
-    bg: 'slide-dark',
-  },
-]
 
 const CATEGORIES = [
   { key: '', label: 'Ver todo', emoji: '🛒' },
@@ -81,7 +66,6 @@ function useDebounce(value, delay = 500) {
 const PAGE_SIZE = 24
 
 export default function App() {
-  const [slide, setSlide] = useState(0)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [products, setProducts] = useState([])
@@ -92,25 +76,8 @@ export default function App() {
   const [apiError, setApiError] = useState(false)
   const [lightbox, setLightbox] = useState(null)
   const [copied, setCopied] = useState(false)
-  const timerRef = useRef(null)
 
   const debouncedSearch = useDebounce(search)
-
-  // Auto-slide
-  useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setSlide(s => (s + 1) % SLIDES.length)
-    }, 4000)
-    return () => clearInterval(timerRef.current)
-  }, [])
-
-  const goSlide = (i) => {
-    clearInterval(timerRef.current)
-    setSlide(i)
-    timerRef.current = setInterval(() => {
-      setSlide(s => (s + 1) % SLIDES.length)
-    }, 4000)
-  }
 
   // Reset página cuando cambia filtro o búsqueda
   useEffect(() => { setPage(1); setProducts([]) }, [category, debouncedSearch])
@@ -190,6 +157,22 @@ export default function App() {
   return (
     <div className="page">
 
+      {/* ── Nieve ── */}
+      <div className="snow" aria-hidden="true">
+        {SNOWFLAKES.map((f, i) => (
+          <span
+            key={i}
+            style={{
+              left: `${f.left}%`,
+              fontSize: `${f.size}px`,
+              animationDuration: `${f.duration}s, ${f.duration / 2}s`,
+              animationDelay: `-${f.delay}s, -${f.delay}s`,
+              opacity: f.opacity,
+            }}
+          >❄</span>
+        ))}
+      </div>
+
       {/* ── Navbar ── */}
       <nav className="navbar">
         <img src={logo} alt="TraigoCostco" className="nav-logo" />
@@ -204,30 +187,17 @@ export default function App() {
         </a>
       </nav>
 
-      {/* ── Slider ── */}
-      <section className="slider">
-        {SLIDES.map((s, i) => (
-          <div key={i} className={`slide ${s.bg} ${i === slide ? 'active' : ''}`}>
-            <div className="slide-content">
-              <img src={logo} alt="" className="slide-logo" />
-              <div className="slide-text">
-                <h2>{s.title}</h2>
-                <p className="slide-sub">{s.sub}</p>
-                <p className="slide-detail">{s.detail}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-        <div className="slide-dots">
-          {SLIDES.map((_, i) => (
-            <button
-              key={i}
-              className={`dot ${i === slide ? 'active' : ''}`}
-              onClick={() => goSlide(i)}
-              aria-label={`Slide ${i + 1}`}
-            />
-          ))}
-        </div>
+      {/* ── Luces navideñas ── */}
+      <div className="xmas-lights" aria-hidden="true">
+        {Array.from({ length: 24 }).map((_, i) => <span key={i} />)}
+      </div>
+
+      {/* ── Banner Sorteo Navideño ── */}
+      <section className="xmas-banner">
+        <img
+          src={sorteoNavidad}
+          alt="¡Gran Sorteo Navideño! 8 premios, 8 ganadores. Cada producto que compres = 1 participación. Del 20 de noviembre al 18 de diciembre."
+        />
       </section>
 
       {/* ── Banner únete al grupo ── */}
