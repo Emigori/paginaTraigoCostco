@@ -1,17 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import logo from './assets/logo.png'
-import sorteoNavidad from './assets/sorteo-navidad.jpg'
 import './App.css'
-import './navidad.css' // Tema navideño — para quitarlo, borra esta línea
+import './reyes.css' // Tema Rosca de Reyes — para quitarlo, borra esta línea y el bloque "Banner Rosca de Reyes"
 
-// Copos de nieve con posiciones fijas (no cambian entre renders)
-const SNOWFLAKES = Array.from({ length: 28 }, (_, i) => ({
-  left: (i * 37) % 100,
-  size: 10 + ((i * 7) % 14),
-  duration: 9 + ((i * 5) % 10),
-  delay: (i * 3) % 18,
-  opacity: 0.35 + ((i * 11) % 50) / 100,
-}))
 
 
 const API = import.meta.env.VITE_API_URL ?? ''
@@ -157,21 +148,6 @@ export default function App() {
   return (
     <div className="page">
 
-      {/* ── Nieve ── */}
-      <div className="snow" aria-hidden="true">
-        {SNOWFLAKES.map((f, i) => (
-          <span
-            key={i}
-            style={{
-              left: `${f.left}%`,
-              fontSize: `${f.size}px`,
-              animationDuration: `${f.duration}s, ${f.duration / 2}s`,
-              animationDelay: `-${f.delay}s, -${f.delay}s`,
-              opacity: f.opacity,
-            }}
-          >❄</span>
-        ))}
-      </div>
 
       {/* ── Navbar ── */}
       <nav className="navbar">
@@ -187,17 +163,31 @@ export default function App() {
         </a>
       </nav>
 
-      {/* ── Luces navideñas ── */}
-      <div className="xmas-lights" aria-hidden="true">
-        {Array.from({ length: 24 }).map((_, i) => <span key={i} />)}
-      </div>
-
-      {/* ── Banner Sorteo Navideño ── */}
-      <section className="xmas-banner">
-        <img
-          src={sorteoNavidad}
-          alt="¡Gran Sorteo Navideño! 8 premios, 8 ganadores. Cada producto que compres = 1 participación. Del 20 de noviembre al 18 de diciembre."
-        />
+      {/* ── Banner Rosca de Reyes ── */}
+      <section className="reyes-banner">
+        <div className="reyes-crown" aria-hidden="true">👑</div>
+        <div className="reyes-text">
+          <p className="reyes-kicker">Día de Reyes · 6 de enero</p>
+          <h2 className="reyes-title">¡Ya llegó la <span>Rosca de Reyes</span>!</h2>
+          <p className="reyes-sub">Te traemos tu rosca de Costco hasta Ciudad Guzmán. ¿A quién le toca el muñequito? 🎉</p>
+          <div className="reyes-actions">
+            <button className="reyes-btn reyes-btn--main" onClick={() => { setSearch(''); setCategory('pasteles') }}>
+              🥐 Ver roscas y pasteles
+            </button>
+            <a
+              className="reyes-btn reyes-btn--wa"
+              href="https://chat.whatsapp.com/KhoKA5Fu1tFLjK31Nx0z1U?mode=gi_t"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Apartar la mía en el grupo
+            </a>
+          </div>
+        </div>
+        <div className="reyes-rosca" aria-hidden="true">
+          <span className="ate ate-1" /><span className="ate ate-2" /><span className="ate ate-3" />
+          <span className="ate ate-4" /><span className="ate ate-5" /><span className="ate ate-6" />
+        </div>
       </section>
 
       {/* ── Banner únete al grupo ── */}
